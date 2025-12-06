@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HARSHAL | Minimal & Clean Editor</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Custom Styles -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            cursor: none; 
+            background-color: #050505; /* Slightly softer black for minimal look */
+        }
+
+        /* Outline Text Utilities */
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3); /* Thinner stroke for minimal look */
+            color: transparent;
+        }
+        .text-outline-black {
+            -webkit-text-stroke: 2px black;
+            color: transparent;
+        }
+
+        /* 3D Perspective Utilities */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .perspective-3d {
+            transform-style: preserve-3d;
+        }
+        
+        /* Glitch Animation - Kept subtle for minimal feel */
+        .glitch-text {
+            position: relative;
+        }
+        .group:hover .glitch-text::before,
+        .group:hover .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+        }
+        .group:hover .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 #ff0000;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+        .group:hover .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 #00ffff;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(14px, 9999px, 122px, 0); }
+            5% { clip: rect(31px, 9999px, 60px, 0); }
+            10% { clip: rect(102px, 9999px, 86px, 0); }
+            15% { clip: rect(8px, 9999px, 16px, 0); }
+            20% { clip: rect(65px, 9999px, 2px, 0); }
+            25% { clip: rect(122px, 9999px, 98px, 0); }
+            30% { clip: rect(81px, 9999px, 49px, 0); }
+            35% { clip: rect(53px, 9999px, 8px, 0); }
+            40% { clip: rect(37px, 9999px, 78px, 0); }
+            45% { clip: rect(85px, 9999px, 126px, 0); }
+            50% { clip: rect(14px, 9999px, 34px, 0); }
+            55% { clip: rect(76px, 9999px, 137px, 0); }
+            60% { clip: rect(23px, 9999px, 69px, 0); }
+            65% { clip: rect(113px, 9999px, 12px, 0); }
+            70% { clip: rect(48px, 9999px, 5px, 0); }
+            75% { clip: rect(93px, 9999px, 117px, 0); }
+            80% { clip: rect(20px, 9999px, 92px, 0); }
+            85% { clip: rect(7px, 9999px, 112px, 0); }
+            90% { clip: rect(129px, 9999px, 39px, 0); }
+            95% { clip: rect(62px, 9999px, 86px, 0); }
+            100% { clip: rect(44px, 9999px, 107px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(129px, 9999px, 36px, 0); }
+            5% { clip: rect(36px, 9999px, 4px, 0); }
+            10% { clip: rect(85px, 9999px, 66px, 0); }
+            15% { clip: rect(91px, 9999px, 91px, 0); }
+            20% { clip: rect(96px, 9999px, 98px, 0); }
+            25% { clip: rect(42px, 9999px, 142px, 0); }
+            30% { clip: rect(29px, 9999px, 14px, 0); }
+            35% { clip: rect(61px, 9999px, 86px, 0); }
+            40% { clip: rect(138px, 9999px, 140px, 0); }
+            45% { clip: rect(125px, 9999px, 33px, 0); }
+            50% { clip: rect(79px, 9999px, 137px, 0); }
+            55% { clip: rect(140px, 9999px, 50px, 0); }
+            60% { clip: rect(10px, 9999px, 31px, 0); }
+            65% { clip: rect(71px, 9999px, 118px, 0); }
+            70% { clip: rect(61px, 9999px, 86px, 0); }
+            75% { clip: rect(130px, 9999px, 128px, 0); }
+            80% { clip: rect(125px, 9999px, 57px, 0); }
+            85% { clip: rect(138px, 9999px, 96px, 0); }
+            90% { clip: rect(12px, 9999px, 63px, 0); }
+            95% { clip: rect(54px, 9999px, 138px, 0); }
+            100% { clip: rect(15px, 9999px, 53px, 0); }
+        }
+
+        .marquee-container {
+            will-change: transform;
+        }
+
+        /* Custom Form Styles */
+        select option {
+            background-color: #050505;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-[#050505] text-white overflow-x-hidden selection:bg-white selection:text-black">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // --- ICONS ---
+        const IconWrapper = ({ children, size = 24, className = "", ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>
+                {children}
+            </svg>
+        );
+
+        const Play = (props) => (
+            <IconWrapper {...props} fill={props.fill || "none"}>
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </IconWrapper>
+        );
+        const ArrowRight = (props) => (
+            <IconWrapper {...props}>
+                <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+            </IconWrapper>
+        );
+        const Instagram = (props) => (
+            <IconWrapper {...props}>
+                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </IconWrapper>
+        );
+        const Youtube = (props) => (
+            <IconWrapper {...props}>
+                <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" /><path d="m10 15 5-3-5-3z" />
+            </IconWrapper>
+        );
+        const Mail = (props) => (
+            <IconWrapper {...props}>
+                <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+            </IconWrapper>
+        );
+        const Film = (props) => (
+            <IconWrapper {...props}>
+                <rect width="18" height="18" x="3" y="3" rx="2" /><path d="M7 3v18" /><path d="M3 7.5h4" /><path d="M3 12h18" /><path d="M3 16.5h4" /><path d="M17 3v18" /><path d="M17 7.5h4" /><path d="M17 16.5h4" />
+            </IconWrapper>
+        );
+        const Zap = (props) => (
+            <IconWrapper {...props}>
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </IconWrapper>
+        );
+        const Layers = (props) => (
+            <IconWrapper {...props}>
+                <polygon points="12 2 2 7 12 12 22 7 12 2" /><polyline points="2 17 12 22 22 17" /><polyline points="2 12 12 17 22 12" />
+            </IconWrapper>
+        );
+        const MousePointer2 = (props) => (
+            <IconWrapper {...props}>
+                <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/><path d="M13 13l6 6"/>
+            </IconWrapper>
+        );
+        const MonitorPlay = (props) => (
+            <IconWrapper {...props}>
+                <path d="m10 7 5 3-5 3Z" /><rect x="2" y="3" width="20" height="14" rx="2" /><path d="M12 17v4" /><path d="M8 21h8" />
+            </IconWrapper>
+        );
+        const Send = (props) => (
+            <IconWrapper {...props}>
+                <line x1="22" y1="2" x2="11" y2="13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </IconWrapper>
+        );
+
+        // --- HOOKS ---
+        function useOnScreen(ref, rootMargin = "0px") {
+            const [isIntersecting, setIntersecting] = useState(false);
+            useEffect(() => {
+                const observer = new IntersectionObserver(
+                    ([entry]) => setIntersecting(entry.isIntersecting),
+                    { rootMargin }
+                );
+                if (ref.current) observer.observe(ref.current);
+                return () => {
+                    if (ref.current) observer.unobserve(ref.current);
+                };
+            }, [ref, rootMargin]);
+            return isIntersecting;
+        }
+
+        // --- COMPONENTS ---
+
+        const ParticleBackground = () => {
+            const canvasRef = useRef(null);
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                const ctx = canvas.getContext('2d');
+                let animationFrameId;
+                const resizeCanvas = () => {
+                    canvas.width = window.innerWidth;
+                    canvas.height = window.innerHeight;
+                };
+                window.addEventListener('resize', resizeCanvas);
+                resizeCanvas();
+                const particles = Array.from({ length: 40 }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.3, // Slower for minimal feel
+                    vy: (Math.random() - 0.5) * 0.3,
+                    size: Math.random() * 1.5,
+                }));
+                const draw = () => {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+                    particles.forEach((p) => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        if (p.x < 0) p.x = canvas.width;
+                        if (p.x > canvas.width) p.x = 0;
+                        if (p.y < 0) p.y = canvas.height;
+                        if (p.y > canvas.height) p.y = 0;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                    animationFrameId = requestAnimationFrame(draw);
+                };
+                draw();
+                return () => {
+                    window.removeEventListener('resize', resizeCanvas);
+                    cancelAnimationFrame(animationFrameId);
+                };
+            }, []);
+            return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0" />;
+        };
+
+        const CustomCursor = () => {
+            const cursorRef = useRef(null);
+            useEffect(() => {
+                const moveCursor = (e) => {
+                    if (cursorRef.current) {
+                        cursorRef.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
+                    }
+                };
+                window.addEventListener('mousemove', moveCursor);
+                return () => window.removeEventListener('mousemove', moveCursor);
+            }, []);
+            return (
+                <div 
+                    ref={cursorRef}
+                    className="fixed top-0 left-0 w-8 h-8 border border-white/50 rounded-full pointer-events-none z-[100] mix-blend-difference -translate-x-1/2 -translate-y-1/2 transition-transform duration-100 ease-out hidden md:block"
+                >
+                    <div className="w-1 h-1 bg-white rounded-full absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
+                </div>
+            );
+        };
+
+        const TiltCard = ({ children }) => {
+            const cardRef = useRef(null);
+            const handleMouseMove = (e) => {
+                const card = cardRef.current;
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -5; // Less rotation for minimal feel
+                const rotateY = ((x - centerX) / centerX) * 5;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.01, 1.01, 1.01)`;
+            };
+            const handleMouseLeave = () => {
+                if (cardRef.current) {
+                    cardRef.current.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
+                }
+            };
+            return (
+                <div 
+                    ref={cardRef}
+                    onMouseMove={handleMouseMove}
+                    onMouseLeave={handleMouseLeave}
+                    className="transition-transform duration-300 ease-out transform-gpu will-change-transform"
+                >
+                    {children}
+                </div>
+            );
+        };
+
+        const Reveal = ({ children, delay = 0 }) => {
+            const ref = useRef(null);
+            const isVisible = useOnScreen(ref, "-50px");
+            return (
+                <div
+                    ref={ref}
+                    style={{ transitionDelay: `${delay}ms` }}
+                    className={`transition-all duration-1000 ease-out transform ${
+                        isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-12"
+                    }`}
+                >
+                    {children}
+                </div>
+            );
+        };
+
+        const ContactForm = () => {
+            const [formData, setFormData] = useState({
+                name: '',
+                email: '',
+                editType: '',
+                message: ''
+            });
+
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                // Backend logic: WhatsApp Redirection
+                const phoneNumber = "918767505476"; 
+                const text = `*New Portfolio Inquiry*%0A%0A*Name:* ${formData.name}%0A*Email:* ${formData.email}%0A*Type of Edit:* ${formData.editType}%0A*Message:* ${formData.message}`;
+                
+                // Open WhatsApp
+                window.open(`https://wa.me/${phoneNumber}?text=${text}`, '_blank');
+            };
+
+            return (
+                <form onSubmit={handleSubmit} className="w-full max-w-lg mx-auto mt-12 space-y-8 text-left">
+                    <div className="space-y-1">
+                        <label className="text-xs uppercase tracking-widest text-gray-500 ml-1">Your Name</label>
+                        <input 
+                            type="text" 
+                            name="name" 
+                            required
+                            value={formData.name}
+                            onChange={handleChange}
+                            className="w-full bg-transparent border-b border-white/20 py-3 px-2 text-white placeholder-gray-700 focus:border-white focus:bg-white/5 outline-none transition-all"
+                            placeholder="John Doe"
+                        />
+                    </div>
+                    
+                    <div className="space-y-1">
+                        <label className="text-xs uppercase tracking-widest text-gray-500 ml-1">Email Address</label>
+                        <input 
+                            type="email" 
+                            name="email" 
+                            required
+                            value={formData.email}
+                            onChange={handleChange}
+                            className="w-full bg-transparent border-b border-white/20 py-3 px-2 text-white placeholder-gray-700 focus:border-white focus:bg-white/5 outline-none transition-all"
+                            placeholder="john@example.com"
+                        />
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-xs uppercase tracking-widest text-gray-500 ml-1">Type of Edit</label>
+                        <select 
+                            name="editType" 
+                            value={formData.editType}
+                            onChange={handleChange}
+                            required
+                            className="w-full bg-transparent border-b border-white/20 py-3 px-1 text-white focus:border-white focus:bg-white/5 outline-none transition-all appearance-none cursor-pointer"
+                        >
+                            <option value="" disabled>Select a category</option>
+                            <option value="Minimal Vlog">Minimal Vlog</option>
+                            <option value="Tech Review">Tech Review</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Reels/Shorts">Reels/Shorts</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div className="space-y-1">
+                        <label className="text-xs uppercase tracking-widest text-gray-500 ml-1">Project Details</label>
+                        <textarea 
+                            name="message" 
+                            required
+                            value={formData.message}
+                            onChange={handleChange}
+                            rows="3"
+                            className="w-full bg-transparent border-b border-white/20 py-3 px-2 text-white placeholder-gray-700 focus:border-white focus:bg-white/5 outline-none transition-all resize-none"
+                            placeholder="Tell me about your project..."
+                        ></textarea>
+                    </div>
+
+                    <div className="pt-4 text-center">
+                        <button 
+                            type="submit" 
+                            className="inline-flex items-center gap-3 bg-white text-black text-sm md:text-base font-bold px-10 py-4 hover:bg-gray-200 transition-all duration-300 transform hover:scale-105"
+                        >
+                            SEND REQUEST <Send size={18} />
+                        </button>
+                    </div>
+                </form>
+            );
+        };
+
+        const HarshalPortfolio = () => {
+            const [scrollY, setScrollY] = useState(0);
+            useEffect(() => {
+                const handleScroll = () => setScrollY(window.scrollY);
+                window.addEventListener("scroll", handleScroll);
+                return () => window.removeEventListener("scroll", handleScroll);
+            }, []);
+
+            return (
+                <div className="min-h-screen bg-[#050505] text-white font-sans overflow-x-hidden selection:bg-white selection:text-black">
+                    <CustomCursor />
+                    <ParticleBackground />
+                    
+                    {/* Noise Overlay */}
+                    <div className="fixed inset-0 pointer-events-none opacity-[0.03] z-[90] mix-blend-overlay" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}></div>
+
+                    {/* --- NAVIGATION --- */}
+                    <nav className="fixed top-0 w-full z-50 px-6 py-6 flex justify-between items-center backdrop-blur-sm border-b border-white/5 bg-black/50">
+                        <div className="text-2xl font-black tracking-tighter hover:text-gray-400 transition-colors cursor-pointer">HARSHAL<span className="text-white">.</span></div>
+                        <div className="hidden md:flex gap-8 text-xs font-medium tracking-[0.2em] uppercase text-gray-400">
+                            <a href="#work" className="hover:text-white transition-colors">Work</a>
+                            <a href="#services" className="hover:text-white transition-colors">Services</a>
+                            <a href="#about" className="hover:text-white transition-colors">About</a>
+                        </div>
+                        <a href="#contact" className="border border-white/20 text-white px-6 py-2 font-bold text-xs uppercase hover:bg-white hover:text-black transition-all duration-300">
+                            Let's Edit
+                        </a>
+                    </nav>
+
+                    {/* --- HERO SECTION --- */}
+                    <header className="relative h-screen flex flex-col justify-center items-center px-4 overflow-hidden perspective-1000">
+                        
+                        <div className="z-10 text-center relative">
+                            <Reveal>
+                                <div className="flex items-center justify-center gap-2 text-gray-400 tracking-[0.3em] text-xs md:text-sm font-bold mb-6">
+                                    <span className="w-1.5 h-1.5 bg-white rounded-full inline-block animate-pulse"></span>
+                                    MINIMAL & CLEAN VIDEO EDITOR
+                                </div>
+                            </Reveal>
+                            
+                            {/* Glitch Typography Name */}
+                            <h1 className="relative text-[15vw] leading-[0.85] font-black tracking-tighter opacity-90 glitch-container group cursor-default">
+                                <span className="block group-hover:text-gray-400 transition-colors duration-500 glitch-text" data-text="HAR">HAR</span>
+                                <span className="block text-outline group-hover:text-white transition-colors duration-500 glitch-text" data-text="SHAL">SHAL</span>
+                            </h1>
+
+                            <Reveal delay={200}>
+                                <div className="mt-12 flex flex-col items-center gap-6">
+                                    <p className="text-gray-400 max-w-lg text-sm md:text-xl font-light leading-relaxed">
+                                        I specialize in <span className="text-white font-bold">Minimal</span> & <span className="text-white font-bold">Clean Editing</span> that keeps viewers focused on the message.
+                                    </p>
+                                    <div className="mt-6 flex gap-4">
+                                        <a href="#work" className="group flex items-center gap-3 text-xs font-bold tracking-[0.2em] uppercase bg-white text-black px-8 py-4 hover:bg-gray-200 transition-all">
+                                            View Selected Work
+                                        </a>
+                                    </div>
+                                </div>
+                            </Reveal>
+                        </div>
+
+                        {/* Scroll Indicator */}
+                        <div className="absolute bottom-10 animate-pulse flex flex-col items-center gap-2 opacity-30">
+                            <span className="text-[10px] uppercase tracking-widest">Scroll</span>
+                            <div className="h-10 w-[1px] bg-white"></div>
+                        </div>
+                    </header>
+
+                    {/* --- MARQUEE --- */}
+                    <div className="py-12 border-y border-white/10 overflow-hidden bg-neutral-900/20">
+                        <div className="marquee-container whitespace-nowrap flex gap-16 text-white/20 font-black text-4xl md:text-7xl uppercase tracking-tighter" style={{ transform: `translateX(${-scrollY * 0.4}px)` }}>
+                            <span>Less is More</span> 
+                            <span>•</span>
+                            <span className="text-white/40">Clean Cuts</span> 
+                            <span>•</span>
+                            <span>Minimalism</span>
+                            <span>•</span>
+                            <span className="text-white/40">Storytelling</span>
+                            <span>•</span>
+                            <span>Pacing</span>
+                            <span>•</span>
+                            <span>Aesthetics</span>
+                        </div>
+                    </div>
+
+                    {/* --- SERVICES --- */}
+                    <section id="services" className="py-32 px-6 md:px-12 max-w-7xl mx-auto">
+                        <Reveal>
+                            <div className="flex flex-col md:flex-row justify-between items-start mb-20">
+                                <h2 className="text-4xl md:text-5xl font-bold tracking-tighter mb-4 md:mb-0">MY APPROACH<span className="text-gray-600">.</span></h2>
+                                <p className="text-gray-400 max-w-md text-sm leading-relaxed">
+                                    I strip away the unnecessary. No flashy effects just for the sake of it. Just clean, purposeful editing that elevates your brand.
+                                </p>
+                            </div>
+                        </Reveal>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 border-t border-white/10 pt-12">
+                            {/* Service 1 */}
+                            <Reveal delay={100}>
+                                <div className="p-8 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors group h-full">
+                                    <div className="mb-6 opacity-50 group-hover:opacity-100 transition-opacity"><Layers size={24} /></div>
+                                    <h3 className="text-xl font-bold mb-4 uppercase tracking-wider">Minimal Editing</h3>
+                                    <p className="text-gray-400 leading-relaxed text-sm">
+                                        Seamless transitions and perfect pacing. I ensure the edit is invisible so the content shines.
+                                    </p>
+                                </div>
+                            </Reveal>
+
+                            {/* Service 2 */}
+                            <Reveal delay={200}>
+                                <div className="p-8 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors group h-full">
+                                    <div className="mb-6 opacity-50 group-hover:opacity-100 transition-opacity"><Zap size={24} /></div>
+                                    <h3 className="text-xl font-bold mb-4 uppercase tracking-wider">Clean Typography</h3>
+                                    <p className="text-gray-400 leading-relaxed text-sm">
+                                        Modern, sophisticated fonts and layouts. No chaotic colors—just pure, readable aesthetic text.
+                                    </p>
+                                </div>
+                            </Reveal>
+
+                            {/* Service 3 */}
+                            <Reveal delay={300}>
+                                <div className="p-8 border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] transition-colors group h-full">
+                                    <div className="mb-6 opacity-50 group-hover:opacity-100 transition-opacity"><MonitorPlay size={24} /></div>
+                                    <h3 className="text-xl font-bold mb-4 uppercase tracking-wider">Color & Mood</h3>
+                                    <p className="text-gray-400 leading-relaxed text-sm">
+                                        Subtle color grading that sets the tone without looking over-processed. Natural and cinematic.
+                                    </p>
+                                </div>
+                            </Reveal>
+                        </div>
+                    </section>
+
+                    {/* --- FEATURED WORK --- */}
+                    <section id="work" className="py-32 px-6 md:px-12 max-w-7xl mx-auto border-t border-white/10">
+                        <Reveal>
+                            <h2 className="text-4xl md:text-5xl font-bold mb-20 tracking-tighter">SELECTED WORKS<span className="text-gray-600">.</span></h2>
+                        </Reveal>
+
+                        <div className="space-y-32">
+                            
+                            {/* Project 1 - Minimal Style */}
+                            <Reveal>
+                                <div className="grid md:grid-cols-12 gap-12 items-center group">
+                                    <div className="md:col-span-8">
+                                        <TiltCard>
+                                            <div className="overflow-hidden border border-white/10 relative">
+                                                <div className="aspect-video bg-neutral-900 bg-[url(intro.png)] bg-cover bg-center transition-transform duration-1000 group-hover:scale-105 opacity-60 group-hover:opacity-100 grayscale group-hover:grayscale-0"></div>
+                                            </div>
+                                        </TiltCard>
+                                    </div>
+                                    <div className="md:col-span-4">
+                                        <div className="text-gray-500 text-xs font-bold tracking-widest mb-4">Typography</div>
+                                        <h3 className="text-3xl font-bold mb-4">INTRO EDIT</h3>
+                                        <p className="text-gray-400 mb-6 leading-relaxed text-sm">
+                                            A minimal edit focusing on sounds and slow pacing.
+                                        </p>
+                                        <div className="flex flex-wrap gap-2 text-[10px] font-mono text-gray-500 mb-8 uppercase tracking-wider">
+                                            <span className="border border-white/10 px-2 py-1">Typography</span>
+                                            <span className="border border-white/10 px-2 py-1">Minimal</span>
+                                        </div>
+                                        <a href="https://www.instagram.com/aiengineer.py/reel/DRIv0FBCocg/" className="inline-flex items-center gap-2 text-white text-xs font-bold uppercase tracking-widest hover:text-gray-400 transition-colors">
+                                            Watch Video <ArrowRight size={14} />
+                                        </a>
+                                    </div>
+                                </div>
+                            </Reveal>
+
+                            {/* Project 2 - Clean Tech */}
+                            
+                            <Reveal>
+                                <div className="grid md:grid-cols-12 gap-12 items-center group">
+                                    <div className="md:col-span-4 md:order-1 order-2 md:text-right">
+                                        <div className="text-gray-500 text-xs font-bold tracking-widest mb-4"></div>
+                                        <h3 className="text-3xl font-bold mb-4">GOOGLE DRIVE</h3>
+                                        <p className="text-gray-400 mb-6 leading-relaxed text-sm">
+                                            Here are my editing samples. You can viwe in this Google Drive folder
+                                        </p>
+                                        <div className="flex flex-wrap gap-2 text-[10px] font-mono text-gray-500 mb-8 uppercase tracking-wider md:justify-end">
+                                            <span className="border border-white/10 px-2 py-1">Edits</span>
+                                            <span className="border border-white/10 px-2 py-1">Minimal Typo</span>
+                                        </div>
+                                        <a href="https://drive.google.com/drive/folders/18wrQGXTA6kXCqg38jNOKMuIAWz9hcnm1?usp=sharing" className="inline-flex items-center gap-2 text-white text-xs font-bold uppercase tracking-widest hover:text-gray-400 transition-colors">
+                                            <ArrowRight size={14} className="rotate-180" /> Open Folder
+                                        </a>
+                                    </div>
+                                    
+                                    <div className="md:col-span-8 md:order-2 order-1">
+                                        <TiltCard>
+                                            <div className="overflow-hidden border border-white/10 relative">
+                                                <div className="aspect-video bg-neutral-900 bg-[url(google.jpg)] bg-cover bg-center transition-transform duration-1000 group-hover:scale-105 opacity-60 group-hover:opacity-100 grayscale group-hover:grayscale-0"></div>
+                                            </div>
+                                        </TiltCard>
+                                    </div>
+                                </div>
+                            </Reveal>
+
+                        </div>
+                    </section>
+
+                    {/* --- CONTACT --- */}
+                    <section id="contact" className="py-32 px-6 relative overflow-hidden border-t border-white/10">
+                        <div className="max-w-4xl mx-auto relative z-10 text-center">
+                            <Reveal>
+                                <p className="text-sm font-bold tracking-[0.3em] text-gray-500 mb-6 uppercase">Let's work together</p>
+                                <h2 className="text-5xl md:text-8xl font-black mb-12 tracking-tighter text-white">KEEP IT CLEAN.</h2>
+                            </Reveal>
+
+                            <Reveal delay={200}>
+                                <ContactForm />
+                            </Reveal>
+
+                            <div className="mt-20 flex justify-center gap-12 opacity-50">
+                                <a href="https://www.instagram.com/harshalt_11/" target="_blank" className="hover:text-white transition-colors hover:scale-110"><Instagram size={24} /></a>
+                                <a href="#" className="hover:text-white transition-colors hover:scale-110"><Youtube size={24} /></a>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* --- FOOTER --- */}
+                    <footer className="py-8 text-center text-gray-700 text-[10px] uppercase tracking-[0.2em] border-t border-white/5">
+                        <p>&copy; {new Date().getFullYear()} Harshal. Minimal & Clean.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<HarshalPortfolio />);
+    </script>
+</body>
+</html>
